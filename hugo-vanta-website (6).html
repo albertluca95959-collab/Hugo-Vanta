@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08060d">
+  <meta name="description" content="HUGO-VANTA is an independent Minecraft Fabric client project with a distinctive visual identity and modular interface.">
+  <title>HUGO-VANTA — Minecraft Client</title>
+  <style>
+    :root {
+      --bg: #08060d;
+      --panel: rgba(18, 13, 27, .82);
+      --purple: #b77aff;
+      --purple2: #8b4de6;
+      --white: #f5efff;
+      --muted: #aaa0b8;
+      --line: rgba(183, 122, 255, .28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--white); background:
+        radial-gradient(ellipse at 50% 0%, rgba(116, 55, 181, .20), transparent 42%),
+        radial-gradient(ellipse at 90% 65%, rgba(76, 35, 122, .12), transparent 35%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .48;
+      background-image:
+        radial-gradient(1px 1px at 8% 14%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 22% 68%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 39% 28%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 56% 82%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 73% 17%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 91% 53%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 84% 91%, #fff 98%, transparent);
+      background-size: 280px 220px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 10; backdrop-filter: blur(16px);
+      background: rgba(8, 6, 13, .78); border-bottom: 1px solid rgba(183,122,255,.15);
+    }
+    nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 900; letter-spacing: .16em; font-size: 1.05rem; }
+    .brand span { color: var(--purple); }
+    .navlinks { display: flex; gap: 24px; color: var(--muted); font-size: .88rem; }
+    .navlinks a:hover { color: var(--white); }
+    .nav-right { display: flex; align-items: center; gap: 22px; }
+    .language-picker { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--purple); background: rgba(183,122,255,.07); }
+    .language-picker select { color: var(--white); background: transparent; border: 0; outline: 0; font: inherit; font-size: .82rem; cursor: pointer; }
+    .language-picker option { color: #17111f; }
+    .hero.wrap { width: min(1500px, calc(100% - 44px)); }
+    .hero {
+      min-height: min(820px, calc(100svh - 72px)); display: grid; place-items: center;
+      text-align: center; padding: 92px 0 76px; position: relative; isolation: isolate;
+    }
+    .hero::before {
+      content: ""; position: absolute; z-index: -2; width: min(900px, 85vw); aspect-ratio: 1;
+      top: 47%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle, rgba(142, 73, 220, .22) 0%, rgba(91, 40, 145, .12) 36%, transparent 70%);
+      filter: blur(12px); pointer-events: none;
+    }
+    .hero::after {
+      content: ""; position: absolute; z-index: -1; width: min(980px, 88vw); height: 330px;
+      top: 46%; left: 50%; transform: translate(-50%, -50%); border: 1px solid rgba(183,122,255,.10);
+      border-left-color: transparent; border-right-color: transparent; border-radius: 50%;
+      box-shadow: 0 0 90px rgba(139,77,230,.08), inset 0 0 70px rgba(139,77,230,.04); pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; width: 100%; padding: 28px 0 8px; }
+    .hero-kicker { display: inline-flex; align-items: center; justify-content: center; gap: 11px; padding: 9px 15px; border: 1px solid rgba(183,122,255,.32); border-radius: 999px; background: rgba(15,10,23,.68); box-shadow: 0 0 30px rgba(139,77,230,.12); }
+    .hero-kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d7b4ff; box-shadow: 0 0 12px #b77aff; }
+    .eyebrow { color: var(--purple); letter-spacing: .28em; text-transform: uppercase; font-size: .72rem; font-weight: 800; }
+    .hero-title {
+      display: flex; justify-content: center; align-items: baseline; flex-wrap: nowrap;
+      margin: 34px auto 24px; font-size: clamp(3.45rem, 11vw, 10.8rem); line-height: .88;
+      letter-spacing: -.095em; font-weight: 950; white-space: nowrap;
+      filter: drop-shadow(0 10px 38px rgba(126,65,194,.22));
+    }
+    .hero-title .hero-white { color: #fbf8ff; text-shadow: 0 0 28px rgba(245,239,255,.16); }
+    .hero-title .hero-dash { color: #c99aff; padding: 0 .025em; text-shadow: 0 0 28px rgba(183,122,255,.8); }
+    .hero-title .hero-purple {
+      color: transparent; background: linear-gradient(105deg, #f1e4ff 3%, #c38bff 32%, #9251e8 70%, #d7b5ff 100%);
+      -webkit-background-clip: text; background-clip: text;
+      text-shadow: none;
+    }
+    .hero-signature { color: rgba(221,202,245,.72); font-size: .67rem; font-weight: 750; letter-spacing: .36em; text-transform: uppercase; margin: 0 auto 25px; }
+    .hero p { color: var(--muted); max-width: 710px; line-height: 1.85; margin: 0 auto; font-size: 1.06rem; }
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn { padding: 13px 20px; border: 1px solid var(--line); border-radius: 7px; font-weight: 750; font-size: .9rem; transition: .2s; }
+    .btn.primary { background: linear-gradient(135deg, #a45af0, #7136bc); border-color: transparent; box-shadow: 0 8px 32px rgba(139,77,230,.25); }
+    .btn:hover { transform: translateY(-2px); border-color: var(--purple); }
+    .jp { margin-top: 42px; color: #d7c2f2; font-size: .85rem; letter-spacing: .5em; opacity: .8; }
+    .hero-scroll { display: flex; align-items: center; justify-content: center; gap: 11px; margin-top: 32px; color: rgba(210,194,228,.55); font-size: .62rem; letter-spacing: .24em; font-weight: 750; text-transform: uppercase; }
+    .hero-scroll::before, .hero-scroll::after { content: ""; display: block; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, rgba(183,122,255,.65)); }
+    .hero-scroll::after { transform: rotate(180deg); }
+    section { padding: 82px 0; }
+    .section-head { margin-bottom: 30px; }
+    .section-head h2 { font-size: clamp(2rem, 5vw, 3rem); margin: 10px 0; letter-spacing: -.04em; }
+    .section-head p { color: var(--muted); line-height: 1.7; max-width: 650px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { padding: 24px; border: 1px solid var(--line); background: linear-gradient(145deg, rgba(27,19,39,.88), rgba(13,10,19,.86)); border-radius: 12px; min-height: 185px; }
+    .icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; color: var(--purple); background: rgba(183,122,255,.12); border: 1px solid var(--line); font-size: 1.1rem; }
+    .card h3 { margin: 18px 0 8px; }
+    .card p { color: var(--muted); font-size: .92rem; line-height: 1.65; margin: 0; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+    .feature-panel { padding: 30px; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
+    .feature-panel h3 { margin-top: 0; font-size: 1.35rem; }
+    .feature-panel p, .feature-panel li { color: var(--muted); line-height: 1.75; }
+    .feature-panel ul { padding-left: 20px; margin-bottom: 0; }
+    .tag { display: inline-block; padding: 5px 9px; margin: 4px 5px 0 0; border-radius: 99px; border: 1px solid var(--line); color: #dec8fa; font-size: .75rem; }
+    .producer { text-align: center; padding: 54px 24px; border: 1px solid var(--line); border-radius: 16px; background: radial-gradient(ellipse at 50% 0%, rgba(139,77,230,.18), transparent 65%), var(--panel); }
+    .names { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .name { padding: 13px 18px; border: 1px solid var(--line); border-radius: 8px; background: rgba(183,122,255,.08); font-weight: 800; letter-spacing: .04em; }
+    .social-links { display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap; gap: 22px; margin: 54px auto 0; }
+    .social-soon { display: flex; align-items: center; justify-content: center; gap: 18px; min-width: 250px; padding: 22px 28px; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(145deg, rgba(27,19,39,.94), rgba(13,10,19,.94)); backdrop-filter: blur(14px); box-shadow: 0 10px 34px rgba(0,0,0,.32), 0 0 24px rgba(139,77,230,.10); }
+    .social-soon svg { width: 48px; height: 48px; fill: var(--purple); flex: 0 0 auto; }
+    .social-soon strong { display: block; font-size: .98rem; letter-spacing: .10em; }
+    .social-soon small { display: block; color: var(--muted); font-size: .78rem; letter-spacing: .18em; margin-top: 6px; }
+    .roadmap { border-top: 1px solid var(--line); }
+    .roadmap-item { display: grid; grid-template-columns: 58px 1fr auto; gap: 20px; align-items: start; padding: 24px 4px; border-bottom: 1px solid var(--line); }
+    .roadmap-number { color: var(--purple); font-size: .82rem; letter-spacing: .16em; font-weight: 850; padding-top: 4px; }
+    .roadmap-item h3 { margin: 0 0 7px; font-size: 1.05rem; }
+    .roadmap-item p { color: var(--muted); line-height: 1.7; margin: 0; max-width: 720px; font-size: .92rem; }
+    .roadmap-status { color: #dec8fa; border: 1px solid var(--line); border-radius: 99px; padding: 6px 10px; font-size: .65rem; letter-spacing: .12em; white-space: nowrap; }
+    footer { border-top: 1px solid rgba(183,122,255,.15); padding: 28px 0; color: var(--muted); font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 760px) {
+      .nav-right { gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+      .navlinks { gap: 12px; font-size: .76rem; }
+      .social-links { gap: 12px; margin-top: 38px; }
+      .social-soon { min-width: min(250px, 100%); width: min(100%, 310px); padding: 17px 20px; gap: 14px; }
+      .social-soon svg { width: 38px; height: 38px; }
+      .social-soon strong { font-size: .82rem; }
+      .social-soon small { font-size: .68rem; }
+      .grid { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .roadmap-item { grid-template-columns: 38px 1fr; gap: 12px; }
+      .roadmap-status { grid-column: 2; justify-self: start; }
+      .hero { min-height: 700px; padding: 76px 0 64px; }
+      .hero-title { font-size: clamp(3.2rem, 10.5vw, 6.8rem); letter-spacing: -.10em; margin: 30px auto 20px; }
+      .hero-signature { font-size: .56rem; letter-spacing: .24em; }
+    }
+    @media (max-width: 480px) {
+      .hero.wrap { width: min(100% - 28px, 1500px); }
+      .hero { min-height: 720px; padding: 58px 0 52px; }
+      .hero-title { font-size: clamp(2.8rem, 10.1vw, 4.2rem); letter-spacing: -.105em; }
+      .hero-kicker { padding: 8px 12px; }
+      .hero-kicker .eyebrow { font-size: .59rem; letter-spacing: .2em; }
+      .hero p { font-size: .94rem; }
+      .hero-scroll { margin-top: 25px; }
+      nav { align-items: flex-start; flex-direction: column; padding: 16px 0; }
+      .nav-right { width: 100%; justify-content: space-between; }
+      .navlinks { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="#home">HUGO<span>-</span>VANTA</a>
+      <div class="nav-right">
+        <div class="navlinks">
+          <a href="#features" data-i18n="navFeatures">Features</a>
+          <a href="#visuals" data-i18n="navVisuals">Visuals</a>
+          <a href="#experience" data-i18n="navExperience">Experience</a>
+          <a href="#roadmap" data-i18n="navRoadmap">Roadmap</a>
+          <a href="#about" data-i18n="navAbout">About</a>
+          <a href="#producer" data-i18n="navCredits">Credits</a>
+        </div>
+        <label class="language-picker" aria-label="Choose language">
+          <span>◎</span>
+          <select id="languageSelect" aria-label="Choose language">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+          </select>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="home">
+      <div class="hero-content">
+        <div class="hero-kicker"><span class="eyebrow" data-i18n="heroEyebrow">Minecraft Fabric Client</span></div>
+        <h1 class="hero-title" aria-label="HUGO-VANTA"><span class="hero-white">HUGO</span><span class="hero-dash">-</span><span class="hero-purple">VANTA</span></h1>
+        <div class="hero-signature">A NEW PERSPECTIVE ON MINECRAFT</div>
+        <p data-i18n="heroText">A distinct take on the Minecraft client experience. HUGO-VANTA brings together a carefully crafted night-inspired interface, a modular settings structure, and a growing collection of client-side tools — shaped through continuous development and feedback.</p>
+        <div class="actions">
+          <a class="btn primary" href="#features" data-i18n="explore">EXPLORE THE CLIENT</a>
+          <a class="btn" href="#producer" data-i18n="meetProducers">MEET THE PRODUCERS</a>
+        </div>
+        <div class="jp">夜空 ・ 静寂 ・ 紫</div>
+        <div class="social-links" aria-label="Social Media">
+          <div class="social-soon" aria-label="Discord – Coming soon">
+            <svg viewBox="0 0 127.14 96.36" role="img" aria-label="Discord Logo"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.9 97.68 97.68 0 0 0-29.08 0A72.37 72.37 0 0 0 45.67 0a105.89 105.89 0 0 0-26.25 8.09C2.8 32.65-1.69 56.6.56 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.17c.91-.66 1.8-1.34 2.66-2.04 20.91 9.77 43.59 9.77 64.25 0 .87.7 1.76 1.38 2.67 2.04a68.68 68.68 0 0 1-10.87 5.18 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.18-16.14c2.64-27.38-4.52-51.11-18.85-72.15ZM42.45 65.69c-6.46 0-11.8-5.93-11.8-13.2s5.23-13.2 11.8-13.2 11.91 5.93 11.8 13.2c0 7.27-5.23 13.2-11.8 13.2Zm42.24 0c-6.46 0-11.8-5.93-11.8-13.2s5.23-13.2 11.8-13.2 11.91 5.93 11.8 13.2c0 7.27-5.23 13.2-11.8 13.2Z"/></svg>
+            <div><strong>COMING SOON...</strong><small>DISCORD</small></div>
+          </div>
+          <div class="social-soon" aria-label="YouTube – Coming soon">
+            <svg viewBox="0 0 24 24" role="img" aria-label="YouTube Logo"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+            <div><strong>COMING SOON...</strong><small>YOUTUBE</small></div>
+          </div>
+        </div>
+        <div class="hero-scroll" data-i18n="scrollExplore">SCROLL TO EXPLORE</div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow" data-i18n="overview">01 / Overview</div>
+          <h2 data-i18n="whatIs">What is HUGO-VANTA?</h2>
+          <p data-i18n="overviewText">HUGO-VANTA is an independent client project for Minecraft Java Edition, built on the Fabric modding platform. It focuses on a distinctive interface, accessible in-game settings, and a modular foundation that can grow alongside the project. The goal is to bring visual consistency and practical organisation to every part of the client.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">✦</div><h3 data-i18n="designTitle">Custom Design</h3><p data-i18n="designText">A black interface, tiny stars, Japanese accents, and a white-and-purple logo.</p></article>
+          <article class="card"><div class="icon">⌘</div><h3 data-i18n="accessTitle">Quick Access</h3><p data-i18n="accessText">Open the client menu in-game by pressing the Right Shift key.</p></article>
+          <article class="card"><div class="icon">⚙</div><h3 data-i18n="categoriesTitle">Categories</h3><p data-i18n="categoriesText">Settings are organized into COMBAT, VISUALS, MOVEMENT, and MISC.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="visuals">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow" data-i18n="modules">02 / Modules</div>
+          <h2 data-i18n="featuresModules">Features & Modules</h2>
+          <p data-i18n="modulesText">Every module is being approached with clarity and purpose. This overview outlines the current direction of development; availability may change as features are tested, refined, and integrated.</p>
+        </div>
+        <div class="split">
+          <div class="feature-panel">
+            <h3 data-i18n="visualsTitle">Visuals</h3>
+            <p data-i18n="visualsText">A dedicated space for visual customization and world-inspection tools in private environments where everyone involved has agreed to their use. Each option is intended to remain understandable, configurable, and easy to manage.</p>
+            <span class="tag" data-i18n="blockEsp">Block ESP – in development</span>
+            <span class="tag" data-i18n="xray">X-Ray Filter – menu planned</span>
+            <span class="tag" data-i18n="customColors">Custom Colors</span>
+          </div>
+          <div class="feature-panel">
+            <h3 data-i18n="moreAreas">More Sections</h3>
+            <p data-i18n="moreAreasText">HUGO-VANTA is organised into focused areas rather than one crowded list. This modular approach makes the interface easier to navigate and gives future additions a clear place to belong.</p>
+            <span class="tag">COMBAT</span>
+            <span class="tag">MOVEMENT</span>
+            <span class="tag">MISC</span>
+            <span class="tag">HUD</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow" data-i18n="experienceEyebrow">03 / The Experience</div>
+          <h2 data-i18n="experienceTitle">Designed to feel intentional.</h2>
+          <p data-i18n="experienceIntro">A client should be more than a collection of toggles. HUGO-VANTA is being shaped around a consistent visual language, a considered interface, and settings that are straightforward to understand.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">◈</div><h3 data-i18n="experienceOneTitle">A recognisable identity</h3><p data-i18n="experienceOneText">Deep blacks, restrained violet light, subtle star details, and Japanese-inspired accents give the project a visual character that carries from the website into the in-game menu.</p></article>
+          <article class="card"><div class="icon">⌘</div><h3 data-i18n="experienceTwoTitle">A considered interface</h3><p data-i18n="experienceTwoText">A clear category structure keeps related settings together. The intention is to make navigation feel natural, reduce clutter, and make useful options easy to find.</p></article>
+          <article class="card"><div class="icon">✧</div><h3 data-i18n="experienceThreeTitle">Built iteratively</h3><p data-i18n="experienceThreeText">The project is developed in stages. Features are added, tested, and adjusted over time instead of presenting unfinished ideas as completed functionality.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow" data-i18n="roadmapEyebrow">04 / Development</div>
+          <h2 data-i18n="roadmapTitle">A project in progress.</h2>
+          <p data-i18n="roadmapIntro">The roadmap reflects development priorities, not guaranteed release dates.</p>
+        </div>
+        <div class="roadmap">
+          <article class="roadmap-item"><span class="roadmap-number">01</span><div><h3 data-i18n="roadmapOneTitle">Foundation</h3><p data-i18n="roadmapOneText">Establish the Fabric client structure, reliable launching, the in-game menu, and the visual identity.</p></div><span class="roadmap-status" data-i18n="roadmapOneStatus">ONGOING</span></article>
+          <article class="roadmap-item"><span class="roadmap-number">02</span><div><h3 data-i18n="roadmapTwoTitle">Core interface</h3><p data-i18n="roadmapTwoText">Refine category navigation, HUD presentation, settings feedback, and consistent visual styling.</p></div><span class="roadmap-status" data-i18n="roadmapTwoStatus">IN PROGRESS</span></article>
+          <article class="roadmap-item"><span class="roadmap-number">03</span><div><h3 data-i18n="roadmapThreeTitle">Module development</h3><p data-i18n="roadmapThreeText">Build and test individual modules in controlled, private environments, with clear settings and predictable behaviour.</p></div><span class="roadmap-status" data-i18n="roadmapThreeStatus">PLANNED</span></article>
+          <article class="roadmap-item"><span class="roadmap-number">04</span><div><h3 data-i18n="roadmapFourTitle">Polish and feedback</h3><p data-i18n="roadmapFourText">Improve stability, address bugs, and use team feedback to guide future updates.</p></div><span class="roadmap-status" data-i18n="roadmapFourStatus">PLANNED</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow" data-i18n="project">05 / Project</div>
+          <h2 data-i18n="aboutTitle">Independent by design.</h2>
+        </div>
+        <div class="feature-panel">
+          <p data-i18n="aboutText">HUGO-VANTA began with a straightforward idea: create a Minecraft client that feels recognisable, deliberate, and enjoyable to use. Its visual direction takes inspiration from a quiet night sky, while its technical foundation is built around the Fabric ecosystem and a modular client-side structure.</p>
+          <p data-i18n="aboutTextTwo">This website documents the project as it develops. Some elements describe the intended direction rather than finished features. Names, designs, and functionality may evolve as the team experiments, tests, and improves the client.</p>
+          <p data-i18n="disclaimer">HUGO-VANTA is an independent, community-made project. It is not endorsed by, sponsored by, or affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of its respective owner.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="producer">
+      <div class="wrap">
+        <div class="producer">
+          <div class="eyebrow" data-i18n="credits">06 / Credits</div>
+          <h2 style="font-size:clamp(2rem,5vw,3rem);margin:12px 0;" data-i18n="producersTitle">The people behind the project.</h2>
+          <p style="color:var(--muted);margin:0;" data-i18n="createdBy">Created by</p>
+          <div class="names">
+            <div class="name">Luca</div>
+            <div class="name">Frixi2k</div>
+          </div>
+          <p style="color:var(--muted);margin:26px 0 0;" data-i18n="projectName">HUGO-VANTA · Independent Minecraft Client Project</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 HUGO-VANTA</span>
+      <span data-i18n="footerNote">Unofficial Minecraft project · Not affiliated with Mojang or Microsoft</span>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      en: {
+        navExperience:"Experience", navRoadmap:"Roadmap",
+        experienceEyebrow:"03 / The Experience", experienceTitle:"Designed to feel intentional.", experienceIntro:"A client should be more than a collection of toggles. HUGO-VANTA is being shaped around a consistent visual language, a considered interface, and settings that are straightforward to understand.",
+        experienceOneTitle:"A recognisable identity", experienceOneText:"Deep blacks, restrained violet light, subtle star details, and Japanese-inspired accents give the project a visual character that carries from the website into the in-game menu.", experienceTwoTitle:"A considered interface", experienceTwoText:"A clear category structure keeps related settings together. The intention is to make navigation feel natural, reduce clutter, and make useful options easy to find.", experienceThreeTitle:"Built iteratively", experienceThreeText:"The project is developed in stages. Features are added, tested, and adjusted over time instead of presenting unfinished ideas as completed functionality.",
+        roadmapEyebrow:"04 / Development", roadmapTitle:"A project in progress.", roadmapIntro:"The roadmap reflects development priorities, not guaranteed release dates.", roadmapOneTitle:"Foundation", roadmapOneText:"Establish the Fabric client structure, reliable launching, the in-game menu, and the visual identity.", roadmapOneStatus:"ONGOING", roadmapTwoTitle:"Core interface", roadmapTwoText:"Refine category navigation, HUD presentation, settings feedback, and consistent visual styling.", roadmapTwoStatus:"IN PROGRESS", roadmapThreeTitle:"Module development", roadmapThreeText:"Build and test individual modules in controlled, private environments, with clear settings and predictable behaviour.", roadmapThreeStatus:"PLANNED", roadmapFourTitle:"Polish and feedback", roadmapFourText:"Improve stability, address bugs, and use team feedback to guide future updates.", roadmapFourStatus:"PLANNED", aboutTitle:"Independent by design.", aboutTextTwo:"This website documents the project as it develops. Some elements describe the intended direction rather than finished features. Names, designs, and functionality may evolve as the team experiments, tests, and improves the client.", producersTitle:"The people behind the project.",
+        navFeatures:"Features", navVisuals:"Visuals", navAbout:"About", navCredits:"Credits",
+        heroEyebrow:"Minecraft Fabric Client", scrollExplore:"SCROLL TO EXPLORE", heroText:"A distinct take on the Minecraft client experience. HUGO-VANTA brings together a carefully crafted night-inspired interface, a modular settings structure, and a growing collection of client-side tools — shaped through continuous development and feedback.",
+        explore:"EXPLORE THE CLIENT", meetProducers:"MEET THE PRODUCERS", overview:"01 / Overview", whatIs:"What is HUGO-VANTA?",
+        overviewText:"HUGO-VANTA is an independent client project for Minecraft Java Edition, built on the Fabric modding platform. It focuses on a distinctive interface, accessible in-game settings, and a modular foundation that can grow alongside the project. The goal is to bring visual consistency and practical organisation to every part of the client.",
+        designTitle:"Custom Design", designText:"A black interface, tiny stars, Japanese accents, and a white-and-purple logo.", accessTitle:"Quick Access", accessText:"Open the client menu in-game by pressing the Right Shift key.", categoriesTitle:"Categories", categoriesText:"Settings are organized into COMBAT, VISUALS, MOVEMENT, and MISC.",
+        modules:"02 / Modules", featuresModules:"Features & Modules", modulesText:"Every module is being approached with clarity and purpose. This overview outlines the current direction of development; availability may change as features are tested, refined, and integrated.", visualsTitle:"Visuals", visualsText:"A dedicated space for visual customization and world-inspection tools in private environments where everyone involved has agreed to their use. Each option is intended to remain understandable, configurable, and easy to manage.", blockEsp:"Block ESP – in development", xray:"X-Ray Filter – menu planned", customColors:"Custom Colors", moreAreas:"More Sections", moreAreasText:"HUGO-VANTA is organised into focused areas rather than one crowded list. This modular approach makes the interface easier to navigate and gives future additions a clear place to belong.",
+        project:"03 / Project", aboutText:"HUGO-VANTA began with a straightforward idea: create a Minecraft client that feels recognisable, deliberate, and enjoyable to use. Its visual direction takes inspiration from a quiet night sky, while its technical foundation is built around the Fabric ecosystem and a modular client-side structure.", disclaimer:"HUGO-VANTA is an independent, community-made project. It is not endorsed by, sponsored by, or affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of its respective owner.", credits:"04 / Credits", createdBy:"Created by", projectName:"HUGO-VANTA · Independent Minecraft Client Project", footerNote:"Unofficial Minecraft project · Not affiliated with Mojang or Microsoft"
+      },
+      de: {
+        navExperience:"Erlebnis", navRoadmap:"Roadmap",
+        experienceEyebrow:"03 / Das Erlebnis", experienceTitle:"Mit Konzept gestaltet.", experienceIntro:"Ein Client sollte mehr sein als eine Sammlung von Schaltern. HUGO-VANTA entwickelt eine einheitliche visuelle Sprache, eine durchdachte Oberfläche und Einstellungen, die leicht verständlich bleiben.", experienceOneTitle:"Ein eigener Wiedererkennungswert", experienceOneText:"Tiefes Schwarz, dezentes violettes Licht, feine Sterne und japanisch inspirierte Akzente prägen den visuellen Charakter – von der Website bis zum Menü im Spiel.", experienceTwoTitle:"Eine durchdachte Oberfläche", experienceTwoText:"Eine klare Kategorienstruktur fasst zusammengehörige Einstellungen zusammen. Die Navigation soll natürlich wirken, Unordnung vermeiden und wichtige Optionen schnell auffindbar machen.", experienceThreeTitle:"Schritt für Schritt entwickelt", experienceThreeText:"Das Projekt wächst in Etappen. Funktionen werden ergänzt, getestet und überarbeitet, statt unfertige Ideen als fertige Funktionen darzustellen.",
+        roadmapEyebrow:"04 / Entwicklung", roadmapTitle:"Ein Projekt im Aufbau.", roadmapIntro:"Die Roadmap zeigt die Entwicklungsschwerpunkte, keine verbindlichen Veröffentlichungstermine.", roadmapOneTitle:"Grundlage", roadmapOneText:"Fabric-Clientstruktur, zuverlässiger Start, Ingame-Menü und visuelle Identität aufbauen.", roadmapOneStatus:"LAUFEND", roadmapTwoTitle:"Kernoberfläche", roadmapTwoText:"Kategorienavigation, HUD-Darstellung, Rückmeldungen der Einstellungen und einheitliches Design verfeinern.", roadmapTwoStatus:"IN ARBEIT", roadmapThreeTitle:"Modulentwicklung", roadmapThreeText:"Einzelne Module in kontrollierten privaten Umgebungen entwickeln und testen – mit klaren Einstellungen und nachvollziehbarem Verhalten.", roadmapThreeStatus:"GEPLANT", roadmapFourTitle:"Feinschliff und Feedback", roadmapFourText:"Stabilität verbessern, Fehler beheben und Rückmeldungen des Teams in kommende Updates einfließen lassen.", roadmapFourStatus:"GEPLANT", aboutTitle:"Unabhängig aus Überzeugung.", aboutTextTwo:"Diese Website dokumentiert die Entwicklung des Projekts. Einige Inhalte beschreiben die geplante Ausrichtung und nicht bereits abgeschlossene Funktionen. Namen, Gestaltung und Funktionsumfang können sich durch Experimente, Tests und Verbesserungen weiterentwickeln.", producersTitle:"Die Menschen hinter dem Projekt.",
+        navFeatures:"Funktionen", navVisuals:"Visuals", navAbout:"Über uns", navCredits:"Mitwirkende",
+        heroEyebrow:"Minecraft Fabric Client", scrollExplore:"WEITER SCROLLEN", heroText:"Eine eigenständige Interpretation des Minecraft-Client-Erlebnisses. HUGO-VANTA vereint eine sorgfältig gestaltete, von der Nacht inspirierte Oberfläche, eine modulare Einstellungsstruktur und eine stetig wachsende Sammlung clientseitiger Werkzeuge – weiterentwickelt durch Tests und Feedback.",
+        explore:"CLIENT ENTDECKEN", meetProducers:"DIE PRODUCER", overview:"01 / Überblick", whatIs:"Was ist HUGO-VANTA?",
+        overviewText:"HUGO-VANTA ist ein Fabric-basierter Minecraft-Client. Im Mittelpunkt stehen ein eigener Look, ein schnelles Einstellungsmenü und übersichtlich organisierte Funktionen.",
+        designTitle:"Eigenes Design", designText:"Schwarze Oberfläche, kleine Sterne, japanische Akzente und ein weiß-violettes Logo.", accessTitle:"Schneller Zugriff", accessText:"Das Client-Menü lässt sich im Spiel über die rechte Shift-Taste öffnen.", categoriesTitle:"Kategorien", categoriesText:"Die Einstellungen sind in COMBAT, VISUALS, MOVEMENT und MISC gegliedert.",
+        modules:"02 / Module", featuresModules:"Funktionen & Module", modulesText:"Die Funktionen werden schrittweise entwickelt. Diese Übersicht beschreibt die geplante Ausrichtung – nicht jede Funktion ist bereits fertig.", visualsTitle:"Visuals", visualsText:"Visuelle Werkzeuge und übersichtliche Einstellungen für dafür eingerichtete private Testwelten.", blockEsp:"Block ESP – in Entwicklung", xray:"X-Ray-Filter – Menü geplant", customColors:"Individuelle Farben", moreAreas:"Weitere Bereiche", moreAreasText:"Die Client-Struktur ermöglicht es, später weitere Module sauber zu ergänzen.",
+        project:"03 / Projekt", aboutText:"HUGO-VANTA verbindet ein minimalistisches Night-Sky-Design mit einer modularen Client-Struktur. Das Projekt befindet sich in Entwicklung. Neue Funktionen und Verbesserungen werden nach und nach ergänzt.", disclaimer:"HUGO-VANTA ist ein unabhängiges Fanprojekt und steht in keiner offiziellen Verbindung zu Mojang oder Microsoft.", credits:"04 / Mitwirkende", createdBy:"Erstellt von", projectName:"HUGO-VANTA · Unabhängiges Minecraft-Client-Projekt", footerNote:"Inoffizielles Minecraft-Projekt · Keine Verbindung zu Mojang oder Microsoft"
+      },
+      fr: {
+        navExperience:"Expérience", navRoadmap:"Feuille de route",
+        experienceEyebrow:"03 / L’expérience", experienceTitle:"Une conception réfléchie.", experienceIntro:"Un client ne devrait pas être une simple collection d’interrupteurs. HUGO-VANTA se construit autour d’un langage visuel cohérent, d’une interface pensée avec soin et de réglages faciles à comprendre.", experienceOneTitle:"Une identité reconnaissable", experienceOneText:"Des noirs profonds, une lumière violette discrète, de fines étoiles et des accents inspirés du Japon donnent au projet un caractère visuel présent du site jusqu’au menu en jeu.", experienceTwoTitle:"Une interface réfléchie", experienceTwoText:"Une structure claire regroupe les réglages associés. L’objectif est de rendre la navigation naturelle, de limiter l’encombrement et de retrouver rapidement les options utiles.", experienceThreeTitle:"Un développement progressif", experienceThreeText:"Le projet avance par étapes. Les fonctionnalités sont ajoutées, testées et ajustées au fil du temps, sans présenter des idées inachevées comme des fonctions terminées.",
+        roadmapEyebrow:"04 / Développement", roadmapTitle:"Un projet en évolution.", roadmapIntro:"La feuille de route présente les priorités du développement, et non des dates de sortie garanties.", roadmapOneTitle:"Fondations", roadmapOneText:"Mettre en place la structure du client Fabric, un lancement fiable, le menu en jeu et l’identité visuelle.", roadmapOneStatus:"EN COURS", roadmapTwoTitle:"Interface principale", roadmapTwoText:"Améliorer la navigation par catégories, le HUD, les retours des paramètres et la cohérence visuelle.", roadmapTwoStatus:"EN DÉVELOPPEMENT", roadmapThreeTitle:"Développement des modules", roadmapThreeText:"Créer et tester les modules dans des environnements privés et contrôlés, avec des réglages clairs et un comportement prévisible.", roadmapThreeStatus:"PRÉVU", roadmapFourTitle:"Finitions et retours", roadmapFourText:"Renforcer la stabilité, corriger les problèmes et orienter les prochaines mises à jour grâce aux retours de l’équipe.", roadmapFourStatus:"PRÉVU", aboutTitle:"Indépendant par conception.", aboutTextTwo:"Ce site présente le projet au fil de son évolution. Certains éléments décrivent la direction envisagée plutôt que des fonctionnalités déjà terminées. Le nom, le design et les fonctionnalités peuvent évoluer avec les expérimentations, les tests et les améliorations de l’équipe.", producersTitle:"Les personnes derrière le projet.",
+        navFeatures:"Fonctionnalités", navVisuals:"Visuels", navAbout:"À propos", navCredits:"Crédits",
+        heroEyebrow:"Client Minecraft Fabric", scrollExplore:"FAITES DÉFILER", heroText:"Une approche singulière de l’expérience client Minecraft. HUGO-VANTA réunit une interface nocturne soigneusement conçue, une structure de paramètres modulaire et une collection grandissante d’outils côté client, façonnée par un développement continu et les retours de l’équipe.",
+        explore:"DÉCOUVRIR LE CLIENT", meetProducers:"LES PRODUCTEURS", overview:"01 / Aperçu", whatIs:"Qu’est-ce que HUGO-VANTA ?",
+        overviewText:"HUGO-VANTA est un client Minecraft basé sur Fabric, axé sur un style unique, un menu de réglages rapide et des fonctionnalités organisées par catégories.",
+        designTitle:"Design personnalisé", designText:"Une interface noire, de petites étoiles, des accents japonais et un logo blanc et violet.", accessTitle:"Accès rapide", accessText:"Ouvrez le menu du client en jeu avec la touche Maj droite.", categoriesTitle:"Catégories", categoriesText:"Les réglages sont organisés en COMBAT, VISUALS, MOVEMENT et MISC.",
+        modules:"02 / Modules", featuresModules:"Fonctionnalités et modules", modulesText:"Les fonctionnalités sont développées progressivement. Cet aperçu présente l’orientation du projet ; tout n’est pas encore terminé.", visualsTitle:"Visuels", visualsText:"Des outils visuels et des réglages clairs pour des mondes de test privés prévus à cet effet.", blockEsp:"Block ESP – en développement", xray:"Filtre X-Ray – menu prévu", customColors:"Couleurs personnalisées", moreAreas:"Autres sections", moreAreasText:"La structure du client permet d’ajouter facilement d’autres modules à l’avenir.",
+        project:"03 / Projet", aboutText:"HUGO-VANTA associe un design minimaliste inspiré du ciel nocturne à une structure modulaire. Le projet est en développement ; de nouvelles fonctionnalités et améliorations seront ajoutées progressivement.", disclaimer:"HUGO-VANTA est un projet de fans indépendant, sans affiliation officielle avec Mojang ou Microsoft.", credits:"04 / Crédits", createdBy:"Créé par", projectName:"HUGO-VANTA · Projet indépendant de client Minecraft", footerNote:"Projet Minecraft non officiel · Non affilié à Mojang ou Microsoft"
+      }
+    };
+    const languageSelect = document.getElementById('languageSelect');
+    function setLanguage(language) {
+      const dictionary = translations[language] || translations.en;
+      document.documentElement.lang = language;
+      document.querySelectorAll('[data-i18n]').forEach(element => {
+        const key = element.dataset.i18n;
+        if (dictionary[key]) element.textContent = dictionary[key];
+      });
+      languageSelect.value = language;
+      try { localStorage.setItem('hugo-vanta-language', language); } catch (error) {}
+    }
+    languageSelect.addEventListener('change', event => setLanguage(event.target.value));
+    let savedLanguage = 'en';
+    try { savedLanguage = localStorage.getItem('hugo-vanta-language') || 'en'; } catch (error) {}
+    setLanguage(savedLanguage);
+  </script>
+</body>
+</html>
